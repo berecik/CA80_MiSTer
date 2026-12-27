@@ -1,12 +1,12 @@
 {
  "v": 1,
  "db_id": "berecik/CA80_MiSTer",
- "timestamp": 1798353892,
+ "timestamp": 1798382688,
  "files": {
-  "_Computer/CA80_20261227.rbf": {
-   "hash": "595ba939dff312857c81e4c33a00a8c6",
-   "size": 2851132,
-   "url": "https://raw.githubusercontent.com/berecik/CA80_MiSTer/main/releases/CA80_20261227.rbf",
+  "_Computer/CA80_20261228.rbf": {
+   "hash": "57ade4a28a943aaeef054ba8b3d66ac1",
+   "size": 2837532,
+   "url": "https://raw.githubusercontent.com/berecik/CA80_MiSTer/main/releases/CA80_20261228.rbf",
    "tangle": [
     "ca80_core"
    ]

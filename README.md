@@ -21,7 +21,7 @@ in the 1980s: a hexadecimal keyboard of 24 keys, an 8-digit 7-segment display an
 | Loading programs: Intel HEX, or binary at C000 | simulation and MiSTer |
 | User 8255 (E0-E3) | registers only, nothing is connected |
 | Tape output (3.5 kHz tone on the audio output) | not tested |
-| Tape input from a WAV file on the SD card (commands 4, 5, 6) | simulation only |
+| Tape input from a WAV file on the SD card (commands 4, 5, 6) | simulation and MiSTer (command 6 with an end record) |
 | Tape input from the ADC (a real recorder) | not tested |
 
 ## ROM

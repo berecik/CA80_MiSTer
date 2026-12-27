@@ -29,10 +29,10 @@ program. The count starts 5 CPU clocks after the write strobe; values 4 to 7 wor
 4. Loading of Intel HEX and binary files, ROM from boot.rom
 5. First run on a real MiSTer (2026-12-27): monitor, keys, clock, HEX loading, program start, single step
 6. Tape input: WAV file from the SD card played in real time, tone detector, ADC input (rtl/tape.sv)
+7. Tape input on a real MiSTer (2026-12-27, build 20261228): the example recording loads with command 6, the monitor returns after the end record, the program runs (tools/mister_test.sh, pictures 07-10)
 
 ## Open
 
-- Next: tape input on the real MiSTer. Ready to run, about 10 minutes: `tools/mister_test.sh build/CA80_20261228.rbf` (the MiSTer must be in the menu), then look at `build/live/07-tape-playing` to `10-tape-run`: expected `CA80` after the end record, `dC000 31`, `HELLO 01`. After a pass: README status rows, `releases/`, `tools/make_db.py`
 - Tape: try the ADC input with a real recorder, check the output with a real CA80, save to a file
 - Sound: listen on the MiSTer; the pulse length of the real generator is not known (1 ms assumed)
 - Old CA80 on the real MiSTer (tools/mister_test.sh runs the other live tests)

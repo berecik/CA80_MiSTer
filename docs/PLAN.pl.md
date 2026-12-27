@@ -29,10 +29,10 @@ użytkownika. Liczenie zaczyna się 5 taktów procesora po zapisie; w symulacji 
 4. Wczytywanie plików Intel HEX i binarnych, ROM z boot.rom
 5. Pierwsze uruchomienie na prawdziwym MiSTerze (2026-12-27): monitor, klawisze, zegar, wczytanie HEX, start programu, praca krokowa
 6. Wejście magnetofonowe: plik WAV z karty SD odtwarzany w czasie rzeczywistym, detektor tonu, wejście ADC (rtl/tape.sv)
+7. Wejście magnetofonowe na prawdziwym MiSTerze (2026-12-27, wersja 20261228): nagranie przykładowe wczytuje się zleceniem 6, monitor wraca po rekordzie końca, program działa (tools/mister_test.sh, obrazki 07-10)
 
 ## Otwarte
 
-- Następny krok: wejście magnetofonowe na prawdziwym MiSTerze. Gotowe do uruchomienia, około 10 minut: `tools/mister_test.sh build/CA80_20261228.rbf` (MiSTer musi być w menu), potem obejrzeć `build/live/07-tape-playing` do `10-tape-run`: oczekiwane `CA80` po rekordzie końca, `dC000 31`, `HELLO 01`. Po udanym teście: wiersze stanu w README, `releases/`, `tools/make_db.py`
 - Magnetofon: wypróbować wejście ADC z prawdziwym magnetofonem, sprawdzić wyjście z prawdziwym CA80, zapis do pliku
 - Dźwięk: odsłuch na MiSTerze; długość impulsu prawdziwego generatora nie jest znana (przyjęto 1 ms)
 - Stary CA80 na prawdziwym MiSTerze (pozostałe testy na żywo uruchamia tools/mister_test.sh)

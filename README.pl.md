@@ -22,7 +22,7 @@ w latach 80. przez Stanisława Gardynika (MIK, Raszyn): klawiatura szesnastkowa 
 | Wczytywanie programów: Intel HEX albo plik binarny pod C000 | symulacja i MiSTer |
 | 8255 użytkownika (E0-E3) | same rejestry, nic nie jest podłączone |
 | Wyjście magnetofonowe (ton 3,5 kHz na wyjściu dźwięku) | nie sprawdzone |
-| Wejście magnetofonowe z pliku WAV na karcie SD (zlecenia 4, 5, 6) | tylko symulacja |
+| Wejście magnetofonowe z pliku WAV na karcie SD (zlecenia 4, 5, 6) | symulacja i MiSTer (zlecenie 6 z rekordem końca) |
 | Wejście magnetofonowe z przetwornika ADC (prawdziwy magnetofon) | nie sprawdzone |
 
 ## ROM

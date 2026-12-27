@@ -12,14 +12,14 @@ Repository: https://github.com/berecik/CA80_MiSTer
 
 What works: the monitor of the new CA80 (MIK290) and of the old one (MIK90) with their two keyboard circuits,
 the display drawn on the screen with a key panel, the Z80 CTC with interrupts (single step), the key beep,
-loading of programs as Intel HEX or binary files.
-Known gaps: no tape input; the user 8255 port is not connected to anything.
+loading of programs as Intel HEX or binary files, tape loading from a WAV file on the SD card.
+Known gaps: the tape input from the ADC is not tested; the user 8255 port is not connected to anything.
 
-Tested: a Verilator test bench (12 tests) and a real MiSTer (monitor, keyboard, clock, HEX and binary loading,
-single step). On the real MiSTer the old CA80 variant and the sound have not been checked yet; the README has
+Tested: a Verilator test bench (13 tests) and a real MiSTer (monitor, keyboard, clock, HEX and binary loading,
+single step, tape loading from a WAV file). On the real MiSTer the old CA80 variant and the sound have not been checked yet; the README has
 the full table.
 
-Release: releases/CA80_20261227.rbf (Quartus 17.0.2, timing met).
+Release: releases/CA80_20261228.rbf (Quartus 17.0.2, timing met).
 Downloader database: https://raw.githubusercontent.com/berecik/CA80_MiSTer/main/db.json
 
 Notes for the review:
