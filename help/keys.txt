@@ -1,0 +1,10 @@
+ {4}CA80 KEYS{0}             {4}ON THE PC KEYBOARD{0}                   {5}F5 hides this panel{0}
+  {2}F1  C  D  E  F  M{0}   {2}0-9 A-F G M{0} the same keys  {2}={0} Enter  {2}.{0} Space or period
+  {2}F2  8  9  A  B  G{0}   {2}F1-F4{0} F1-F4 (named Z Y X W on the old CA80)
+  {2}F3  4  5  6  7  .{0}   {2}M{0} always goes back to the monitor
+  {2}F4  0  1  2  3  ={0}   {1}Load a program:{0} menu (F12), Load program, then {2}G C000 ={0}
+ {4}MONITOR COMMANDS{0}  one key, then hex numbers: {2}.{0} next number, {2}={0} end
+  {2}0{0} clock      {2}1{0} set time    {2}2{0} set date    {2}3{0} swap registers {2}4{0} tape save
+  {2}5{0} tape end   {2}6{0} tape load   {2}7{0} tape speed  {2}8{0} user command   {2}9{0} find value
+  {2}A{0} sum, diff. {2}B{0} move memory {2}C{0} single step {2}D{0} show memory    {2}E{0} fill memory
+  {2}F{0} registers  {2}G{0} run         {1}Examples:{0} {2}G C000 ={0}   {2}D C000 ={0} then {2}={0} next, {2}.{0} back

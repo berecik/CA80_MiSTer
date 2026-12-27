@@ -1,0 +1,26 @@
+To: newcores@misterfpga.org
+Subject: New core: CA80 (Polish Z80 learning computer, MIK, 1980s)
+
+Hello,
+
+I would like to submit a core for the CA80, a Polish Z80 learning computer designed by Stanislaw Gardynik (MIK)
+in the 1980s: Z80 at 4 MHz, a 24-key hexadecimal keyboard, an 8-digit 7-segment display, a monitor in ROM,
+an 8255 and a Z80 CTC. It was sold as a kit with a series of course booklets and was widely used in Poland
+to learn microprocessors.
+
+Repository: https://github.com/berecik/CA80_MiSTer
+
+What works: the monitor of the new CA80 (MIK290) and of the old one (MIK90) with their two keyboard circuits,
+the display drawn on the screen with a key panel, the Z80 CTC with interrupts (single step), the key beep,
+loading of programs as Intel HEX or binary files.
+Known gaps: no tape input; the user 8255 port is not connected to anything.
+
+Notes for the review:
+- sys/ is unmodified, license GPL-3.0 or later. The core needs no SDRAM.
+- The CPU is T80 from existing MiSTer cores; the rest is new code, with a Verilator test bench in sim/.
+- The monitor ROM is not in the repository. The script get_ca80_rom.sh fetches it (with a checksum) from
+  the CA80 emulator by Andrzej Lisek, https://github.com/andrzejlisek/CA80, to games/CA80/boot.rom.
+- The OSD menu is in English.
+- The code was written with the help of an AI assistant (Claude). I test it on real hardware and will maintain the core.
+
+Best regards,

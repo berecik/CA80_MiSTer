@@ -1,0 +1,26 @@
+{
+ "v": 1,
+ "db_id": "berecik/CA80_MiSTer",
+ "timestamp": 1798353892,
+ "files": {
+  "_Computer/CA80_20261227.rbf": {
+   "hash": "595ba939dff312857c81e4c33a00a8c6",
+   "size": 2851132,
+   "url": "https://raw.githubusercontent.com/berecik/CA80_MiSTer/main/releases/CA80_20261227.rbf",
+   "tangle": [
+    "ca80_core"
+   ]
+  },
+  "Scripts/get_ca80_rom.sh": {
+   "hash": "e5b91efc64c1e1c361b332f040f73bda",
+   "size": 1635,
+   "url": "https://raw.githubusercontent.com/berecik/CA80_MiSTer/main/get_ca80_rom.sh"
+  }
+ },
+ "folders": {
+  "_Computer": {},
+  "Scripts": {},
+  "games": {},
+  "games/CA80": {}
+ }
+}
