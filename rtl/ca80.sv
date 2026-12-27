@@ -24,8 +24,21 @@ module ca80
 	input   [7:0] ioctl_dout,
 
 	input  [23:0] keys,            // keys[row * 6 + column] of the new matrix, 1 = pressed
-	input         tape_in,
-	output        tape_out,
+	// tape: a WAV file on the SD card (blocks of 4096 bytes) or the ADC input
+	input         img_mounted,
+	input  [31:0] img_size,
+	output [31:0] sd_lba,
+	output        sd_rd,
+	input         sd_ack,
+	input  [11:0] sd_buff_addr,
+	input   [7:0] sd_buff_dout,
+	input         sd_buff_wr,
+	input         tape_play,       // pulse: play / pause
+	input         tape_rewind,     // pulse
+	input         adc_on,          // tape input from the ADC instead of the file
+	input         adc_in,
+	output        tape_in /*verilator public_flat_rd*/,
+	output        tape_out /*verilator public_flat_rd*/,
 	output reg    speaker,
 
 	output        ce_pix,
@@ -279,9 +292,22 @@ always @(posedge clk) begin
 end
 wire [63:0] segments /*verilator public_flat_rd*/ = {seg[7], seg[6], seg[5], seg[4], seg[3], seg[2], seg[1], seg[0]};
 
+// ---------------------------------------------------------------------------------------------- tape input
+wire       tape_loaded, tape_playing, tape_error;
+wire [5:0] tape_progress /*verilator public_flat_rd*/;
+tape tape
+(
+	.clk(clk),
+	.img_mounted(img_mounted), .img_size(img_size), .sd_lba(sd_lba), .sd_rd(sd_rd), .sd_ack(sd_ack),
+	.sd_buff_addr(sd_buff_addr), .sd_buff_dout(sd_buff_dout), .sd_buff_wr(sd_buff_wr),
+	.play_toggle(tape_play), .rewind(tape_rewind), .adc_on(adc_on), .adc_in(adc_in),
+	.tape_in(tape_in), .loaded(tape_loaded), .playing(tape_playing), .error(tape_error), .progress(tape_progress)
+);
+
 video video
 (
 	.clk(clk), .ce_pix(ce_pix), .segments(segments), .help(help), .red(red),
+	.tape_loaded(tape_loaded), .tape_playing(tape_playing), .tape_error(tape_error), .tape_progress(tape_progress),
 	.r(r), .g(g), .b(b), .hblank(hblank), .vblank(vblank), .hsync(hsync), .vsync(vsync)
 );
 endmodule

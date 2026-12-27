@@ -35,9 +35,45 @@ static void video() {
 	vb = t->vblank;
 }
 static unsigned long spkEdges, tapeEdges;
+// tape: TAPEOUT=file.wav records the tape output as the core plays it (3.5 kHz tone while PC4 is high),
+// 44100 Hz, 8 bits, mono. "tape:FILE" in the key list mounts a WAV file as the SD image, "play" and "rewind"
+// are the tape keys.
+static std::vector<unsigned char> tapeFile, wavOut;
+static void sdModel() {
+	static int state, wait; static unsigned n, base;
+	t->sd_buff_wr = 0;
+	switch (state) {
+	case 0: if (t->sd_rd) { state = 1; wait = 2000; } break;
+	case 1: if (!--wait) { t->sd_ack = 1; base = t->sd_lba * 4096; n = 0; state = 2; wait = 4; } break;
+	case 2:
+		if (--wait) break;
+		if (n == 4096) { t->sd_ack = 0; state = 0; break; }
+		t->sd_buff_addr = n; t->sd_buff_dout = base + n < tapeFile.size() ? tapeFile[base + n] : 0xEE; t->sd_buff_wr = 1;
+		n++; wait = 3;
+		break;
+	}
+}
+static void wavRecord() {
+	static double next;      // in clocks
+	if (tick < next) return;
+	next += 40000000.0 / 44100;
+	bool tone = (tick / 5714) & 1;   // 3.5 kHz
+	wavOut.push_back(t->tape_out ? (tone ? 208 : 48) : 128);
+}
+static void wavSave(const char *name) {
+	FILE *f = fopen(name, "wb");
+	unsigned n = wavOut.size(), h[] = {36 + n, 16, 0x10001, 44100, 44100, 0x80001, n};
+	fwrite("RIFF", 1, 4, f); fwrite(&h[0], 4, 1, f); fwrite("WAVEfmt ", 1, 8, f); fwrite(&h[1], 4, 5, f);
+	fwrite("data", 1, 4, f); fwrite(&h[6], 4, 1, f); fwrite(wavOut.data(), 1, n, f);
+	fclose(f);
+}
 static void step() {
 	static bool spk, tape;
+	static bool rec = getenv("TAPEOUT") != nullptr;
+	sdModel();
+	t->img_mounted = 0;
 	t->clk = 1; t->eval();
+	if (rec) wavRecord();
 	video();
 	if (t->speaker != spk) spkEdges++;
 	if (t->tape_out != tape) tapeEdges++;
@@ -151,6 +187,9 @@ int main(int argc, char **argv) {
 			std::string k = item.substr(c + 1);
 			if (k == "reset") { ev.push_back({ms, -1, true, ""}); ev.push_back({ms + 5, -1, false, ""}); }
 			else if (k.rfind("load:", 0) == 0) ev.push_back({ms, -2, true, k.substr(5)});
+			else if (k.rfind("tape:", 0) == 0) ev.push_back({ms, -3, true, k.substr(5)});
+			else if (k == "play") ev.push_back({ms, -4, true, ""});
+			else if (k == "rewind") ev.push_back({ms, -5, true, ""});
 			else {
 				const char *p = strchr(names, k[0]);
 				if (!p) { printf("unknown key %s\n", k.c_str()); return 1; }
@@ -160,16 +199,29 @@ int main(int argc, char **argv) {
 	}
 	double total = atof(argv[3]);
 	std::string lastShown;
+	bool tapeInOld = false; unsigned long tapeInEdges = 0;
 	unsigned long nextShow = 0;
 	while (tick < total * 40000) {
 		double ms = tick / 40000.0;
 		for (auto &e : ev) if (e.ms >= 0 && ms >= e.ms) {
 			if (e.key == -1) t->reset = e.down;
 			else if (e.key == -2) send(e.file);
+			else if (e.key == -3) {
+				FILE *f = fopen(e.file.c_str(), "rb");
+				if (!f) { printf("cannot open %s\n", e.file.c_str()); return 1; }
+				tapeFile.resize(64 << 20); tapeFile.resize(fread(tapeFile.data(), 1, tapeFile.size(), f)); fclose(f);
+				t->img_size = tapeFile.size(); t->img_mounted = 1;
+				t->clk = 1; t->eval(); t->clk = 0; t->eval(); t->img_mounted = 0;
+			}
+			else if (e.key == -4 || e.key == -5) {
+				(e.key == -4 ? t->tape_play : t->tape_rewind) = 1; step();
+				t->tape_play = t->tape_rewind = 0;
+			}
 			else if (e.down) t->keys |= 1u << e.key; else t->keys &= ~(1u << e.key);
 			e.ms = -1;
 		}
 		step();
+		if (t->tape_in != tapeInOld) { tapeInOld = t->tape_in; tapeInEdges++; }
 		if (show && tick >= nextShow) {
 			nextShow += show * 40000;
 			std::string s = display();
@@ -177,6 +229,8 @@ int main(int argc, char **argv) {
 		}
 	}
 	printf("display: %s  speaker edges: %lu  tape edges: %lu  PC=%04X\n", display().c_str(), spkEdges, tapeEdges, (unsigned)t->rootp->ca80__DOT__a);
+	if (getenv("TAPEOUT")) { wavSave(getenv("TAPEOUT")); printf("tape recorded: %s, %.1f s\n", getenv("TAPEOUT"), wavOut.size() / 44100.0); }
+	if (tapeInEdges) printf("tape input edges: %lu, tape state %d, progress %d\n", tapeInEdges, (int)t->rootp->ca80__DOT__tape__DOT__state, (int)t->rootp->ca80__DOT__tape_progress);
 	png(argv[2]);
 	return 0;
 }

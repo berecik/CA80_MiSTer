@@ -1,12 +1,15 @@
 // CA80 keyboard: PC keys (PS/2 set 2) to the 24 keys of the CA80. License: GPL-3.0 or later.
 // Digits and A-F, G, M as they are; Enter or = is "="; period, comma or Space is "."; F1-F4 (or Z Y X W) are
-// the function keys F1-F4 of the new CA80, named Z Y X W on the old one. F5 shows or hides the key panel.
+// the function keys F1-F4 of the new CA80, named Z Y X W on the old one. F5 shows or hides the key panel,
+// F6 plays or pauses the tape file, F7 rewinds it.
 module keyboard
 (
 	input             clk, reset,
 	input      [10:0] ps2_key,   // [10] toggle, [9] pressed, [8] extended, [7:0] code
 	output reg [23:0] keys,      // keys[row * 6 + column] = 1 when pressed (matrix of the new CA80)
-	output reg        help       // toggled by F5
+	output reg        help,      // toggled by F5
+	output reg        tape_play, // pulse: F6
+	output reg        tape_rewind // pulse: F7
 );
 // row 0 = M E C Z D F, row 1 = G A 8 Y 9 B, row 2 = . 6 4 X 5 7, row 3 = = 2 0 W 1 3
 reg [5:0] t;   // {valid, key number}
@@ -44,9 +47,13 @@ end
 reg old_toggle;
 always @(posedge clk) begin
 	old_toggle <= ps2_key[10];
+	tape_play   <= 0;
+	tape_rewind <= 0;
 	if (old_toggle != ps2_key[10]) begin
 		if (t[5]) keys[t[4:0]] <= ps2_key[9];
 		if (ps2_key[8:0] == 'h003 && ps2_key[9]) help <= ~help;   // F5
+		if (ps2_key[8:0] == 'h00B && ps2_key[9]) tape_play   <= 1;   // F6
+		if (ps2_key[8:0] == 'h083 && ps2_key[9]) tape_rewind <= 1;   // F7
 	end
 	if (reset) begin keys <= 0; help <= 0; old_toggle <= ps2_key[10]; end
 end

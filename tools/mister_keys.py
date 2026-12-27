@@ -6,7 +6,7 @@
 import fcntl, os, struct, sys, time
 
 K = dict(esc=1, bksp=14, tab=15, enter=28, ctrl=29, shift=42, rshift=54, alt=56, space=57, caps=58,
-         f1=59, f2=60, f3=61, f4=62, f5=63, f12=88, up=103, left=105, right=106, down=108, delete=111)
+         f1=59, f2=60, f3=61, f4=62, f5=63, f6=64, f7=65, f12=88, up=103, left=105, right=106, down=108, delete=111)
 for i, c in enumerate("1234567890-="): K[c] = 2 + i
 for i, c in enumerate("qwertyuiop[]"): K[c] = 16 + i
 for i, c in enumerate("asdfghjkl;'`"): K[c] = 30 + i

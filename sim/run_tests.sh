@@ -16,6 +16,8 @@ check "C: single step (CTC interrupt)" "CC003 00" "$($T "$N" out/t7.png 1300 "20
 check "clock counts seconds"          "00 00 02" "$($T "$N" out/t8.png 2400 "300:0" | tail -1)"
 check "NMI from CTC channel 1"        "00 00 02" "$(CTCNMI=1 $T "$N" out/t9.png 2400 "300:0" | tail -1)"
 check "reset keeps the RAM"           "dC000 31" "$($T "$N" out/t10.png 1800 "200:load:programs/hello.hex,300:reset,600:d,800:c,+150:0,+150:0,+150:0,+150:=" | tail -1)"
+# the tape test plays a 10 s recording in real time: the longest test by far
+check "tape: WAV file, command 6, end record" "dC001 66" "$($T "$N" out/t11.png 12300 "100:tape:programs/hello_tape.wav,300:6,+120:1,+120:2,+120:=,800:play,11300:d,+120:c,+120:0,+120:0,+120:1,+120:=" | grep ^display)"
 if [ -n "$O" ]; then
 	check "old monitor, old keyboard: start" "    CA80" "$(OLD=1 $T "$O" out/o1.png 300 | tail -1)"
 	check "old monitor, old keyboard: D C000" "dC001 00" "$(OLD=1 $T "$O" out/o2.png 1500 "300:d,500:c,+150:0,+150:0,+150:0,+150:=,+200:=" | tail -1)"

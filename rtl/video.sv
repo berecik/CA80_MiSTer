@@ -1,5 +1,6 @@
 // Video output: a 640x360 picture (x3 = 1920x1080) with the 8-digit display at the top and a key panel below it.
 // 832 x 400 pixels at 20 MHz: 24.04 kHz, 60.1 Hz. License: GPL-3.0 or later.
+// Between them a thin bar shows the tape: position in the file, bright while it plays, red when the file is not WAV.
 // The panel is 80x10 characters of 8x16; tools/make_help.py makes help_text.hex (colour[9:7], character[6:0])
 // and help_font.hex.
 module video
@@ -9,6 +10,10 @@ module video
 	input      [63:0] segments,     // digit * 8 + segment; digit 0 is the right one; segments A-G, bit 7 = dot; 1 = lit
 	input             help,         // show the key panel
 	input             red,          // red LED instead of green VFD
+	input             tape_loaded,  // tape bar under the display: shown when a file is mounted
+	input             tape_playing,
+	input             tape_error,
+	input       [5:0] tape_progress,
 	output reg  [7:0] r, g, b,
 	output reg        hblank, vblank, hsync, vsync
 );
@@ -64,6 +69,9 @@ always @(posedge clk) begin
 	ink_next <= char_q[9:7];
 end
 
+wire [9:0] bar_x    = h - 10'd64;
+wire [5:0] bar_step = bar_x[8:3];
+
 always @(posedge clk) if (ce_pix) begin
 	h <= h + 1'd1;
 	if (h == 831) begin
@@ -87,6 +95,13 @@ always @(posedge clk) if (ce_pix) begin
 			if (lit != 0) {r, g, b} <= red ? 24'hFF3018 : 24'h50FFD0;
 			else          {r, g, b} <= red ? 24'h2C0A08 : 24'h0A261E;  // unlit segment
 		end
+	end
+	else if (tape_loaded && h >= 64 && h < 576 && v >= 178 && v < 186) begin   // tape: 64 steps of 8 pixels
+		if (tape_error)                        {r, g, b} <= 24'hC03020;
+		else if (bar_step == tape_progress)    {r, g, b} <= tape_playing ? 24'hFFFFFF : 24'hB0B0B0;
+		else if (bar_step < tape_progress)     {r, g, b} <= tape_playing ? 24'h40C060 : 24'h707870;
+		else                                   {r, g, b} <= 24'h3C4248;
+		if (h[2:0] == 7 || v == 178 || v == 185) {r, g, b} <= 24'h202428;
 	end
 	else if (in_help && help_q && glyph_row[~h[2:0]]) case (ink)
 		1: {r, g, b} <= 24'hFFE040;

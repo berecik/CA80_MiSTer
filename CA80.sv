@@ -3,7 +3,6 @@ module emu
 (
 	`include "sys/emu_ports.vh"
 );
-assign ADC_BUS  = 'Z;
 assign USER_OUT = '1;
 assign {UART_RTS, UART_TXD, UART_DTR} = 0;
 assign {SD_SCK, SD_MOSI, SD_CS} = 'Z;
@@ -21,6 +20,11 @@ localparam CONF_STR = {
 	"F1,HEX,Load program (Intel HEX);",
 	"F2,BIN,Load binary at C000;",
 	"F0,ROM,Load ROM;",
+	"-;",
+	"S0,WAV,Tape file (WAV);",
+	"T[7],Tape play / pause (F6);",
+	"T[8],Tape rewind (F7);",
+	"O[6],Tape input,WAV file,ADC;",
 	"-;",
 	"O[1],Keyboard,New CA80 (MIK290),Old CA80 (MIK90);",
 	"O[2],RAM,C000-FFFF and free sockets,C000-FFFF only;",
@@ -40,13 +44,30 @@ wire  [15:0] ioctl_index;
 wire  [26:0] ioctl_addr;
 wire   [7:0] ioctl_dout;
 
-hps_io #(.CONF_STR(CONF_STR)) hps_io
+wire        img_mounted, sd_rd, sd_ack, sd_buff_wr;
+wire [63:0] img_size;
+wire [31:0] sd_lba;
+wire [13:0] sd_buff_addr;
+wire  [7:0] sd_buff_dout;
+hps_io #(.CONF_STR(CONF_STR), .BLKSZ(5)) hps_io   // SD blocks of 4096 bytes
 (
 	.clk_sys(clk_sys), .HPS_BUS(HPS_BUS), .EXT_BUS(), .gamma_bus(),
 	.buttons(buttons), .status(status), .status_menumask(16'd0),
 	.ioctl_download(ioctl_download), .ioctl_wr(ioctl_wr), .ioctl_index(ioctl_index), .ioctl_addr(ioctl_addr), .ioctl_dout(ioctl_dout), .ioctl_wait(1'b0),
+	.img_mounted(img_mounted), .img_size(img_size), .img_readonly(),
+	.sd_lba('{sd_lba}), .sd_blk_cnt('{6'd0}), .sd_rd(sd_rd), .sd_wr(1'b0), .sd_ack(sd_ack),
+	.sd_buff_addr(sd_buff_addr), .sd_buff_dout(sd_buff_dout), .sd_buff_din('{8'd0}), .sd_buff_wr(sd_buff_wr),
 	.ps2_key(ps2_key)
 );
+
+// tape from a real recorder: ADC input, comparator with hysteresis
+wire adc_in;
+ltc2308_tape #(.ADC_RATE(48000), .CLK_RATE(40000000)) adc_tape(.reset(1'b0), .clk(clk_sys), .ADC_BUS(ADC_BUS), .dout(adc_in), .active(), .adc_sync(), .adc_data());
+
+reg [8:7] status_old;
+always @(posedge clk_sys) status_old <= status[8:7];
+wire tape_play_menu   = status[7] & ~status_old[7];
+wire tape_rewind_menu = status[8] & ~status_old[8];
 
 pll pll(.refclk(CLK_50M), .rst(1'b0), .outclk_0(clk_sys), .locked(pll_locked));  // 40 MHz
 
@@ -54,8 +75,8 @@ wire rom_load = ioctl_download && !ioctl_index[5:0];
 wire reset = RESET | status[0] | buttons[1] | rom_load | ~pll_locked;
 
 wire [23:0] keys;
-wire        help;
-keyboard keyboard(.clk(clk_sys), .reset(~pll_locked), .ps2_key(ps2_key), .keys(keys), .help(help));
+wire        help, tape_play_key, tape_rewind_key;
+keyboard keyboard(.clk(clk_sys), .reset(~pll_locked), .ps2_key(ps2_key), .keys(keys), .help(help), .tape_play(tape_play_key), .tape_rewind(tape_rewind_key));
 
 wire [7:0] r, g, b;
 wire hblank, vblank, hsync, vsync, speaker, tape_out, ce_pix;
@@ -64,7 +85,11 @@ ca80 ca80
 	.clk(clk_sys), .reset(reset),
 	.old_keyboard(status[1]), .ram_low(~status[2]), .nmi_from_ctc(status[3]), .red(status[4]), .help(help ^ ~status[5]),
 	.ioctl_download(ioctl_download), .ioctl_wr(ioctl_wr & ~|ioctl_addr[26:16]), .ioctl_index(ioctl_index[7:0]), .ioctl_addr(ioctl_addr[15:0]), .ioctl_dout(ioctl_dout),
-	.keys(keys), .tape_in(1'b0), .tape_out(tape_out), .speaker(speaker),
+	.keys(keys),
+	.img_mounted(img_mounted), .img_size(img_size[31:0]), .sd_lba(sd_lba), .sd_rd(sd_rd), .sd_ack(sd_ack),
+	.sd_buff_addr(sd_buff_addr[11:0]), .sd_buff_dout(sd_buff_dout), .sd_buff_wr(sd_buff_wr),
+	.tape_play(tape_play_key | tape_play_menu), .tape_rewind(tape_rewind_key | tape_rewind_menu),
+	.adc_on(status[6]), .adc_in(adc_in), .tape_in(), .tape_out(tape_out), .speaker(speaker),
 	.ce_pix(ce_pix), .r(r), .g(g), .b(b), .hblank(hblank), .vblank(vblank), .hsync(hsync), .vsync(vsync)
 );
 
